@@ -33,6 +33,7 @@ def main():
     # Generate key pair
     privkey, pubkey = rsa_generate_keypair(2048)
     print("RSA Key pair generated")
+    print(f'privateKey={privkey},  publicKey={pubkey}')
 
     encrypted = rsa_encrypt(plaintext, pubkey)
     print(f"RSA Encrypted (hex): {encrypted.hex()}")

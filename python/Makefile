@@ -3,10 +3,10 @@
 install:
 	pip install -r requirements.txt
 
-run-aes: install
+run-aes:
 	python aes_example.py
 
-run-rsa: install
+run-rsa: 
 	python rsa_example.py
 
 clean:

@@ -28,6 +28,7 @@ def aes_decrypt(ciphertext_str: str, key: bytes) -> bytes:
 def main():
     key = get_random_bytes(32)  # 32 bytes for AES-256
     plaintext = b"Hello, AES encryption!"
+    print(f'aes, key={key}')
 
     encrypted = aes_encrypt(plaintext, key)
     print(f"AES Encrypted: {encrypted}")
