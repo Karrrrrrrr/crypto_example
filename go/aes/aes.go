@@ -8,13 +8,16 @@ import (
 	"io"
 )
 
-// EncryptCFB encrypts plaintext using AES-256-CFB
+// EncryptCFB 使用 AES-256-CFB 模式加密数据
+// key: 32 字节密钥
+// 返回 Base64 编码的密文（包含随机 IV）
 func EncryptCFB(plaintext, key []byte) (string, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return "", err
 	}
 
+	// 密文 = IV(16字节) + 加密数据
 	ciphertext := make([]byte, aes.BlockSize+len(plaintext))
 	iv := ciphertext[:aes.BlockSize]
 	if _, err := io.ReadFull(rand.Reader, iv); err != nil {
@@ -27,7 +30,9 @@ func EncryptCFB(plaintext, key []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(ciphertext), nil
 }
 
-// DecryptCFB decrypts ciphertext using AES-256-CFB
+// DecryptCFB 使用 AES-256-CFB 模式解密数据
+// key: 32 字节密钥
+// ciphertext: Base64 编码的密文（包含随机 IV）
 func DecryptCFB(ciphertextStr string, key []byte) ([]byte, error) {
 	ciphertext, err := base64.StdEncoding.DecodeString(ciphertextStr)
 	if err != nil {
@@ -52,7 +57,10 @@ func DecryptCFB(ciphertextStr string, key []byte) ([]byte, error) {
 	return ciphertext, nil
 }
 
-// EncryptGCM encrypts plaintext using AES-GCM
+// EncryptGCM 使用 AES-GCM 模式加密数据（带认证加密）
+// key: 32 字节密钥
+// nonce: 12 字节随机数（每次加密应使用新的随机 nonce）
+// 返回 Base64 编码的密文
 func EncryptGCM(plaintext string, key, nonce []byte) (string, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -68,7 +76,10 @@ func EncryptGCM(plaintext string, key, nonce []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(cipherText), nil
 }
 
-// DecryptGCM decrypts ciphertext using AES-GCM
+// DecryptGCM 使用 AES-GCM 模式解密数据（带认证加密）
+// key: 32 字节密钥
+// nonce: 12 字节随机数（必须与加密时使用的 nonce 相同）
+// base64Ciphertext: Base64 编码的密文
 func DecryptGCM(base64Ciphertext string, key, nonce []byte) ([]byte, error) {
 	ciphertext, err := base64.StdEncoding.DecodeString(base64Ciphertext)
 	if err != nil {

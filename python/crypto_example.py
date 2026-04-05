@@ -1,6 +1,6 @@
 """
-Crypto examples in Python
-Supports: RSA-OAEP, RSA-PKCS1v15, AES-GCM
+加密示例 - Python 实现
+支持: RSA-OAEP, RSA-PKCS1v15, AES-GCM
 """
 
 import base64
@@ -14,7 +14,11 @@ from Crypto.Signature import pkcs1_15
 # ============ RSA OAEP 加密/解密 ============
 
 def rsa_encrypt_oaep(data: bytes, public_key_pem: str) -> str:
-    """RSA OAEP 加密"""
+    """
+    RSA OAEP 加密
+    自动支持 PKCS#1 (BEGIN RSA PUBLIC KEY) 和 PKCS#8 (BEGIN PUBLIC KEY) 格式的公钥
+    返回 Base64 编码的密文
+    """
     key = RSA.import_key(public_key_pem)
     cipher = PKCS1_OAEP.new(key, hashAlgo=SHA256)
     encrypted = cipher.encrypt(data)
@@ -22,7 +26,11 @@ def rsa_encrypt_oaep(data: bytes, public_key_pem: str) -> str:
 
 
 def rsa_decrypt_oaep(base64_data: str, private_key_pem: str) -> bytes:
-    """RSA OAEP 解密"""
+    """
+    RSA OAEP 解密
+    自动支持 PKCS#1 (BEGIN RSA PRIVATE KEY) 和 PKCS#8 (BEGIN PRIVATE KEY) 格式的私钥
+    输入为 Base64 编码的密文
+    """
     key = RSA.import_key(private_key_pem)
     cipher = PKCS1_OAEP.new(key, hashAlgo=SHA256)
     data = base64.b64decode(base64_data)
@@ -32,7 +40,11 @@ def rsa_decrypt_oaep(base64_data: str, private_key_pem: str) -> bytes:
 # ============ RSA PKCS1v15 签名/验签 ============
 
 def rsa_sign_pkcs1v15(data: str, private_key_pem: str) -> str:
-    """RSA PKCS1v15 签名"""
+    """
+    RSA PKCS1v15 签名
+    自动支持 PKCS#1 和 PKCS#8 格式的私钥
+    返回 Base64 编码的签名
+    """
     key = RSA.import_key(private_key_pem)
     h = SHA256.new(data.encode())
     signature = pkcs1_15.new(key).sign(h)
@@ -40,7 +52,11 @@ def rsa_sign_pkcs1v15(data: str, private_key_pem: str) -> str:
 
 
 def rsa_verify_pkcs1v15(data: str, base64_sign: str, public_key_pem: str) -> bool:
-    """RSA PKCS1v15 验签"""
+    """
+    RSA PKCS1v15 验签
+    自动支持 PKCS#1 和 PKCS#8 格式的公钥
+    返回验签是否成功
+    """
     try:
         key = RSA.import_key(public_key_pem)
         h = SHA256.new(data.encode())
@@ -54,14 +70,24 @@ def rsa_verify_pkcs1v15(data: str, base64_sign: str, public_key_pem: str) -> boo
 # ============ AES-GCM 加密/解密 ============
 
 def aes_encrypt_gcm(plaintext: str, key: bytes, nonce: bytes) -> str:
-    """AES-GCM 加密"""
+    """
+    AES-GCM 加密（带认证加密）
+    key: 32 字节密钥
+    nonce: 12 字节随机数（每次加密应使用新的随机 nonce）
+    返回 Base64 编码的密文
+    """
     cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
     ciphertext, tag = cipher.encrypt_and_digest(plaintext.encode())
     return base64.b64encode(ciphertext).decode()
 
 
 def aes_decrypt_gcm(base64_ciphertext: str, key: bytes, nonce: bytes) -> bytes:
-    """AES-GCM 解密"""
+    """
+    AES-GCM 解密（带认证加密）
+    key: 32 字节密钥
+    nonce: 12 字节随机数（必须与加密时使用的 nonce 相同）
+    base64_ciphertext: Base64 编码的密文
+    """
     ciphertext = base64.b64decode(base64_ciphertext)
     cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
     return cipher.decrypt(ciphertext)
@@ -70,55 +96,59 @@ def aes_decrypt_gcm(base64_ciphertext: str, key: bytes, nonce: bytes) -> bytes:
 # ============ 密钥生成 ============
 
 def generate_rsa_keypair(bits: int = 2048) -> tuple:
-    """生成 RSA 密钥对"""
+    """
+    生成 RSA 密钥对
+    默认生成 PKCS#8 格式（兼容性更好）
+    返回: (公钥 PEM, 私钥 PEM)
+    """
     key = RSA.generate(bits)
     private_key_pem = key.export_key()
     public_key_pem = key.publickey().export_key()
     return public_key_pem.decode(), private_key_pem.decode()
 
 
-# ============ Demo ============
+# ============ 示例 ============
 
 def main():
-    print("=== Crypto Examples in Python ===")
+    print("=== Python 加密示例 ===")
     print()
 
     # 1. 生成 RSA 密钥对
-    print("--- RSA Key Pair Generation ---")
+    print("--- RSA 密钥对生成 ---")
     pub_key, priv_key = generate_rsa_keypair(2048)
-    print("RSA Key Pair generated successfully")
+    print("RSA 密钥对生成成功")
 
     # 2. RSA OAEP 加密/解密
     print()
-    print("--- RSA-OAEP Encrypt/Decrypt ---")
+    print("--- RSA-OAEP 加密/解密 ---")
     data = b"Hello, RSA-OAEP encryption!"
     encrypted = rsa_encrypt_oaep(data, pub_key)
-    print(f"Encrypted: {encrypted[:50]}...")
+    print(f"加密结果: {encrypted[:50]}...")
 
     decrypted = rsa_decrypt_oaep(encrypted, priv_key)
-    print(f"Decrypted: {decrypted.decode()}")
+    print(f"解密结果: {decrypted.decode()}")
 
     # 3. RSA PKCS1v15 签名/验签
     print()
-    print("--- RSA-PKCS1v15 Sign/Verify ---")
+    print("--- RSA-PKCS1v15 签名/验签 ---")
     sign = rsa_sign_pkcs1v15("Hello, RSA Sign!", priv_key)
-    print(f"Signature: {sign[:50]}...")
+    print(f"签名: {sign[:50]}...")
 
     valid = rsa_verify_pkcs1v15("Hello, RSA Sign!", sign, pub_key)
-    print(f"Signature valid: {valid}")
+    print(f"验签结果: {valid}")
 
     # 4. AES-GCM 加密/解密
     print()
-    print("--- AES-GCM Encrypt/Decrypt ---")
-    aes_key = b"12345678901234567890123456789012"  # 32 bytes
-    nonce = os.urandom(12)  # 12 bytes for GCM
+    print("--- AES-GCM 加密/解密 ---")
+    aes_key = b"12345678901234567890123456789012"  # 32 字节密钥
+    nonce = os.urandom(12)  # 12 字节随机数
 
     plaintext = "Hello, AES-GCM encryption!"
     ciphertext = aes_encrypt_gcm(plaintext, aes_key, nonce)
-    print(f"Encrypted: {ciphertext[:50]}...")
+    print(f"加密结果: {ciphertext[:50]}...")
 
     decrypted_aes = aes_decrypt_gcm(ciphertext, aes_key, nonce)
-    print(f"Decrypted: {decrypted_aes.decode()}")
+    print(f"解密结果: {decrypted_aes.decode()}")
 
 
 if __name__ == "__main__":
