@@ -1,0 +1,13 @@
+[package]
+name = "crypto_examples"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+aes = "0.8"
+rsa = { version = "0.9", features = ["sha2"] }
+rand = "0.8"
+base64 = "0.22"
+sha2 = "0.10"
+pkcs8 = { version = "0.10", features = ["encryption", "pem"] }
+hex = "0.4"

@@ -1,0 +1,10 @@
+{
+  "name": "crypto-examples",
+  "version": "1.0.0",
+  "description": "Cryptography examples in multiple languages",
+  "main": "aes.js",
+  "scripts": {
+    "aes": "node aes.js",
+    "rsa": "node rsa.js"
+  }
+}
